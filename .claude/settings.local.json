@@ -9,7 +9,17 @@
       "Bash(grep -i 'M ' /tmp/page.html | head -3 *)",
       "Bash(curl -s -o /dev/null -w \"limit=100: %{http_code}\\\\n\" \"https://api.p2pquake.net/v2/history?codes=551&limit=100\")",
       "Bash(curl -s -o /dev/null -w \"limit=200: %{http_code}\\\\n\" \"https://api.p2pquake.net/v2/history?codes=551&limit=200\")",
-      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake status)"
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake status)",
+      "Bash(ls -la \"/Users/yamamototetsuya/Downloads/files 5/okinawa_earthquakes_project/\" 2>&1 | head -20)",
+      "mcp__5d12667e-8721-44ae-9ecb-a5bed5d8634b__get_variable_defs",
+      "mcp__5d12667e-8721-44ae-9ecb-a5bed5d8634b__get_design_context",
+      "Bash(awk 'NR<=210||\\(length\\($0\\)<200 && NR>=240\\) {print NR\": \"substr\\($0,1,160\\)}' \"/Users/yamamototetsuya/Downloads/files 5/okinawa_earthquakes_project/index.html\")",
+      "Bash(git rm *)",
+      "Bash(cp \"/Users/yamamototetsuya/Downloads/files 5/okinawa_earthquakes_project/index.html\" /Users/yamamototetsuya/Dropbox/program/okinawaerthquake/index.html)",
+      "Bash(cp \"/Users/yamamototetsuya/Downloads/files 5/okinawa_earthquakes_project/jma_seismic_data.csv\" /Users/yamamototetsuya/Dropbox/program/okinawaerthquake/jma_seismic_data.csv)",
+      "Bash(awk '/function shindoColor/,/^}/' /Users/yamamototetsuya/Dropbox/program/okinawaerthquake/index.html)",
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake add .gitignore .claude/settings.local.json README.md _headers index.html jma_seismic_data.csv)",
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake commit -m ' *)"
     ]
   }
 }
