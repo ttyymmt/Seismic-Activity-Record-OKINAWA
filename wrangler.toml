@@ -1,0 +1,10 @@
+name = "seismicactivityrecordokinawa"
+compatibility_date = "2024-12-01"
+
+# 静的アセットのみのデプロイ(Worker スクリプト無し)。
+# Cloudflare Workers Builds は wrangler.toml を読んでこのディレクトリを
+# CDN に配信する。`.git` などのドットファイルは自動除外される。
+# `_headers` / `_redirects` は Pages と同じ仕様で解釈される。
+[assets]
+directory = "./"
+not_found_handling = "single-page-application"
