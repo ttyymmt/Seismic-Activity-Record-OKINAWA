@@ -3,7 +3,13 @@
     "allow": [
       "Bash(npm -v)",
       "Bash(curl -s \"https://api.p2pquake.net/v2/history?codes=551&limit=3\")",
-      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir --import-alias \"@/*\" --no-turbopack --use-npm --yes)"
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir --import-alias \"@/*\" --no-turbopack --use-npm --yes)",
+      "Bash(npm run *)",
+      "Bash(grep -oE 'M [0-9]+\\\\.[0-9]|沖縄[^<]{0,15}近海|宮古島[^<]{0,15}|与那国島[^<]{0,15}|石垣島[^<]{0,15}' /tmp/page.html | head -10)",
+      "Bash(grep -i 'M ' /tmp/page.html | head -3 *)",
+      "Bash(curl -s -o /dev/null -w \"limit=100: %{http_code}\\\\n\" \"https://api.p2pquake.net/v2/history?codes=551&limit=100\")",
+      "Bash(curl -s -o /dev/null -w \"limit=200: %{http_code}\\\\n\" \"https://api.p2pquake.net/v2/history?codes=551&limit=200\")",
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake status)"
     ]
   }
 }

@@ -1,65 +1,121 @@
-import Image from "next/image";
+import { EarthquakeCard } from "@/components/EarthquakeCard";
+import { SummaryCards } from "@/components/SummaryCards";
+import {
+  fetchOkinawaEarthquakes,
+  summarize,
+  type EarthquakeEvent,
+} from "@/lib/earthquake";
 
-export default function Home() {
+export const revalidate = 300;
+
+function nowJstLabel(): string {
+  const f = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return f.format(new Date());
+}
+
+async function loadEvents(): Promise<{
+  events: EarthquakeEvent[];
+  error: string | null;
+}> {
+  try {
+    const events = await fetchOkinawaEarthquakes({ limit: 100 });
+    return { events, error: null };
+  } catch (e) {
+    return {
+      events: [],
+      error: e instanceof Error ? e.message : "unknown error",
+    };
+  }
+}
+
+export default async function HomePage() {
+  const { events, error } = await loadEvents();
+  const summary = summarize(events);
+  const [latest, ...rest] = events;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
+      <header className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+            Okinawa Earthquake Dashboard
+          </p>
+          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
+            沖縄の地震ダッシュボード
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            気象庁が発表した震源・震度情報のうち、沖縄県および周辺で観測・発生したものを集約しています。
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="rounded-lg border border-slate-200/70 bg-white/60 px-3 py-2 text-xs text-slate-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+          <div className="font-medium text-slate-500 dark:text-slate-400">
+            最終更新（JST）
+          </div>
+          <div className="font-mono">{nowJstLabel()}</div>
         </div>
-      </main>
-    </div>
+      </header>
+
+      {error && (
+        <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+          地震データの取得に失敗しました: {error}
+          。少し時間をおいて再読み込みしてください。
+        </div>
+      )}
+
+      <SummaryCards summary={summary} />
+
+      {latest ? (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            最新の地震
+          </h2>
+          <EarthquakeCard event={latest} highlight />
+        </section>
+      ) : (
+        !error && (
+          <section className="mt-10 rounded-xl border border-dashed border-slate-300 bg-white/40 p-8 text-center text-sm text-slate-500 dark:border-white/15 dark:bg-white/5 dark:text-slate-400">
+            現在表示できる沖縄関連の地震情報はありません。
+          </section>
+        )
+      )}
+
+      {rest.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            過去の地震（直近）
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {rest.slice(0, 30).map((event) => (
+              <EarthquakeCard key={event.id} event={event} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <p>
+          データソース:{" "}
+          <a
+            href="https://www.p2pquake.net/develop/json_api_v2/"
+            className="underline hover:text-slate-700 dark:hover:text-slate-200"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            P2P地震情報 JSON API v2
+          </a>
+          （一次情報: 気象庁）。5分ごとに再生成されます。
+        </p>
+        <p className="mt-1">
+          本サイトは参考情報です。災害時は必ず気象庁および自治体の公式発表をご確認ください。
+        </p>
+      </footer>
+    </main>
   );
 }
