@@ -21,7 +21,10 @@
       "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake add .gitignore .claude/settings.local.json README.md _headers index.html jma_seismic_data.csv)",
       "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake commit -m ' *)",
       "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake log --oneline -3)",
-      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake add README.md index.html .claude/settings.local.json)"
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake add README.md index.html .claude/settings.local.json)",
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake log --oneline -4)",
+      "Bash(awk 'NR==259||NR==260||NR==261 || \\(NR>=240 && NR<=275 && length\\($0\\)<200\\) || \\(/currentMinRank|filteredData|applyFilter|filter-btn/ && length\\($0\\)<200\\) {print NR\": \"$0}' /Users/yamamototetsuya/Dropbox/program/okinawaerthquake/index.html)",
+      "Bash(git -C /Users/yamamototetsuya/Dropbox/program/okinawaerthquake add index.html .claude/settings.local.json)"
     ]
   }
 }

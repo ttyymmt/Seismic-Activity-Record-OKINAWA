@@ -241,8 +241,8 @@
 <header>
   <div class="brand">
     <span class="kicker">Seismic Activity Record / OKINAWA</span>
-    <h1>沖縄の震度3以上の地震</h1>
-    <div class="sub">JMA 1920 — 2026 &nbsp;·&nbsp; N=718 &nbsp;·&nbsp; 10-year rolling window</div>
+    <h1>沖縄の地震 1920 - 現在</h1>
+    <div class="sub">JMA &nbsp;·&nbsp; N=718 &nbsp;·&nbsp; 10-year rolling window</div>
   </div>
   <div class="filters">
     <button class="play-btn" id="playBtn">▶ Play</button>
@@ -256,9 +256,9 @@
       <option value="32">32x</option>
     </select>
     <span class="group-label" style="margin-left:10px;">震度</span>
-    <button class="filter-btn active" data-min="3">3+</button>
-    <button class="filter-btn" data-min="4">4+</button>
-    <button class="filter-btn" data-min="5">5+</button>
+    <button class="filter-btn active" data-shindo="3" aria-pressed="true">3</button>
+    <button class="filter-btn active" data-shindo="4" aria-pressed="true">4</button>
+    <button class="filter-btn active" data-shindo="5" aria-pressed="true">5</button>
   </div>
 </header>
 
@@ -381,7 +381,14 @@ if (document.readyState === 'loading') {
 }
 
 let markers = [];
-let currentMinRank = 3;
+// 震度トグルの集合。各バケットを independently ON/OFF できる
+const enabledShindos = new Set([3, 4, 5]);
+// shindo_rank をUIバケット (3/4/5) に丸める。5弱/5強/6/7 はまとめて 5 バケット
+function shindoBucket(rank) {
+  if (rank >= 5) return 5;
+  if (rank >= 4) return 4;
+  return 3;
+}
 let highlightId = null;
 
 // マーカー作成ヘルパ (DOM要素ベース)
@@ -562,7 +569,7 @@ function renderTimeline(data) {
 
 function applyFilter() {
   stopAnimation();
-  const filtered = EQ_DATA.filter(e => e.shindo_rank >= currentMinRank);
+  const filtered = EQ_DATA.filter(e => enabledShindos.has(shindoBucket(e.shindo_rank)));
   filteredData = filtered;
   renderMap(filtered);
   renderSidebar(filtered);
@@ -727,16 +734,23 @@ document.getElementById('speedSel').addEventListener('change', (e) => {
 
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentMinRank = parseFloat(btn.dataset.min);
+    const s = parseInt(btn.dataset.shindo, 10);
+    if (enabledShindos.has(s)) {
+      enabledShindos.delete(s);
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
+    } else {
+      enabledShindos.add(s);
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+    }
     applyFilter();
   });
 });
 
 // applyFilterはinitMap内のload時に呼ばれる
 window.addEventListener('resize', () => {
-  renderTimeline(EQ_DATA.filter(e => e.shindo_rank >= currentMinRank));
+  renderTimeline(EQ_DATA.filter(e => enabledShindos.has(shindoBucket(e.shindo_rank))));
   if (map) map.resize();
 });
 </script>
