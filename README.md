@@ -15,7 +15,7 @@
 ## 技術スタック
 
 - **地図**: [MapLibre GL JS 5.24.0](https://maplibre.org/) (3D俯瞰、地形データ込み)
-- **地図タイル**: OpenStreetMap raster tiles
+- **地図タイル**: Carto Positron (`basemaps.cartocdn.com/light_all`, OSMベース、APIキー不要)。スタイル変更は `initMap` 内コメント参照(`light_nolabels` / `rastertiles/voyager` / `dark_all` に1行で差し替え可)
 - **地形 DEM**: `demotiles.maplibre.org/terrain-tiles/`
 - **タイムライン**: 自前の SVG
 - **タイポグラフィ**: Noto Sans JP (Google Fonts)

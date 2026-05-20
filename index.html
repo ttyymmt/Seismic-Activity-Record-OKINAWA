@@ -318,16 +318,24 @@ function initMap() {
     maxPitch: 75,
     style: {
       version: 8,
+      // ベースマップ: Carto Positron (light, OSMベース、API キー不要)。
+      // 別スタイルにしたい場合は下記 path を差し替える:
+      //   light_all      … Positron (現在の選択)
+      //   light_nolabels … Positron ラベル無し(超ミニマル)
+      //   rastertiles/voyager … Voyager (微妙にカラー、地名強め)
+      //   dark_all       … Dark Matter (ダーク基調)
       sources: {
         osm: {
           type: 'raster',
           tiles: [
-            'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'
+            'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'https://d.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
           ],
           tileSize: 256,
-          attribution: '© OpenStreetMap contributors',
+          attribution:
+            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
           maxzoom: 19
         }
       },
