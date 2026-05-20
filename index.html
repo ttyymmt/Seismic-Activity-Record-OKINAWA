@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5313fe">
 <title>OKINAWA SEISMIC RECORD 1920—2026</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,10 +50,15 @@
     margin: 0;
     font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
     background: var(--bg); color: var(--ink);
-    display: flex; flex-direction: column; height: 100vh;
+    display: flex; flex-direction: column;
+    height: 100vh;     /* fallback */
+    height: 100dvh;    /* iOS Safari の URL バー問題対策 */
+    overflow: hidden;
     font-feature-settings: "palt";
     letter-spacing: 0.01em;
+    -webkit-text-size-adjust: 100%;
   }
+  .filter-btn, .play-btn, .speed-sel { touch-action: manipulation; }
   header {
     padding: 18px 28px 14px;
     background: var(--surface);
@@ -227,12 +234,69 @@
     text-transform: uppercase; font-weight: 500;
     pointer-events: none;
   }
+  /* ========== Mobile (<= 720px) ========== */
   @media (max-width: 720px) {
-    .main { flex-direction: column; }
-    .sidebar { width: 100%; max-height: 220px; border-left: none; border-top: 1px solid var(--line); }
-    .brand h1 { font-size: 16px; }
+    header {
+      padding: 10px 14px 8px;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .brand { gap: 2px; flex: 0 0 auto; }
+    .brand .kicker { font-size: 9px; letter-spacing: 0.16em; }
+    .brand h1 { font-size: 17px; }
+    .brand .sub { font-size: 10px; letter-spacing: 0.04em; }
+    .filters {
+      gap: 6px;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+    .filters .group-label { margin-left: 4px !important; }
+    .play-btn { padding: 8px 12px; font-size: 11px; }
+    .filter-btn { padding: 8px 12px; min-width: 36px; }
+    .speed-sel { padding: 8px 10px; }
+    .main { flex-direction: column; min-height: 0; }
+    #map { flex: 1 1 auto; min-height: 0; }
+    .sidebar {
+      width: 100%;
+      max-height: 32dvh;
+      border-left: none;
+      border-top: 1px solid var(--line);
+      flex: 0 0 auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .timeline-wrap {
+      height: 86px;
+      padding: 6px 12px 4px;
+    }
+    .current-date {
+      top: 8px;
+      font-size: 11px;
+      padding: 6px 14px;
+      letter-spacing: 0.1em;
+    }
+    .footer-mark { display: none; }
+    /* MapLibre のナビコントロールを少し下げて currentDate と重ならないように */
+    .maplibregl-ctrl-top-left { margin-top: 38px !important; }
+  }
+
+  /* ========== Narrow phones (<= 380px) ========== */
+  @media (max-width: 380px) {
     .brand .sub { display: none; }
-    header { padding: 12px 16px; }
+    .brand h1 { font-size: 15px; }
+    .filters { gap: 4px; }
+    .filter-btn { padding: 7px 10px; min-width: 32px; font-size: 11px; }
+    .play-btn { padding: 7px 10px; }
+  }
+
+  /* ========== Landscape phone (low height) ========== */
+  @media (max-height: 480px) and (orientation: landscape) {
+    header { padding: 6px 14px; }
+    .brand .sub, .brand .kicker { display: none; }
+    .brand h1 { font-size: 15px; }
+    .sidebar { max-height: 100%; max-width: 240px; flex: 0 0 240px; }
+    .main { flex-direction: row; }
+    .sidebar { border-left: 1px solid var(--line); border-top: none; }
+    .timeline-wrap { height: 70px; padding: 4px 12px; }
   }
 </style>
 </head>
@@ -757,10 +821,18 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 });
 
 // applyFilterはinitMap内のload時に呼ばれる
-window.addEventListener('resize', () => {
-  renderTimeline(EQ_DATA.filter(e => enabledShindos.has(shindoBucket(e.shindo_rank))));
-  if (map) map.resize();
-});
+// resize は連発するのでフレームに丸める
+let _resizeRaf = 0;
+function handleResize() {
+  if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
+  _resizeRaf = requestAnimationFrame(() => {
+    renderTimeline(EQ_DATA.filter(e => enabledShindos.has(shindoBucket(e.shindo_rank))));
+    if (map) map.resize();
+    _resizeRaf = 0;
+  });
+}
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', handleResize);
 </script>
 
 </body>
