@@ -47,14 +47,16 @@ Figma node `1:3` (Colors) から取得した値を CSS 変数として `index.ht
 | エラー / 震度5 | `state/error` | `#b8234e` |
 | 選択ハイライト | `state/hover_selected` | `#f0ebff` |
 
-震度カラーは Figma トークンの再構成:
+震度カラー(青→紫グラデーション):
 
 | 震度 | 色 |
 |---|---|
-| 6+ | `theme/primary` `#5313fe` |
-| 5+ | `state/error` `#b8234e` |
-| 4+ | `theme/secondary` `#f5a623` |
-| 3+ | `theme/secondary_light` `#fcc188` |
+| 6+ | `#5313fe` (一段深い紫、本データには出現しない) |
+| 5+ | `#9013fe` |
+| 4+ | `#6753dd` |
+| 3+ | `#4878f0` |
+
+地図のマーカーは `pitchAlignment: 'map'` / `rotationAlignment: 'map'` を指定しているため、地図を傾けるとマーカーも地面に追従して横長楕円に投影されます。
 
 ## ローカル開発
 
